@@ -14,3 +14,11 @@ This application is aimed at both students and enthusiasts in cybersecurity who 
 
 **Why is this of interest to me?**
 I actively participate in CTFs and have been working through retired machines and labs, where I constantly encounter new vulnerbilities and exploits within services. This ends up with a lot of memorization of commands and tools which are sometimes very niche but will halt progress in certain black-box testing situations. Having a personal, searchable tool with information I find useful will be both fun to build and very useful as it avoids most of the jargon that comes with online pre-existing tools such as exploitdb.com or vulndb.com. It also connects to my goals with computer science and wanting to build a career within cybersecurity together into a fun, niche project.
+
+## User Stories
+
+- As a user, I want to be able to add a Vulnerability(X variable) (service, CVE, desc, examples, etc.) to my VulnDatabase (Y) so I can record my findings.
+- As a user, I want to be able to view a list of all Vulnerabilities so I can quickly scan what I stored.
+- As a user, I want to be able to search by a service or keyword (ftp, smb, etc.) so I can find relevent entries fast.
+- As a user, I want to be able to add filters (date published, severity, etc.), tags (Windows, Linux, HTB, Pico, etc.), and favorites to my searches allowing for even more specific searches.
+- As a user, I want to be able to edit and delete existing entries to keep notes accurate and relevent. 
