@@ -65,11 +65,11 @@ public class TestVulnDatabase {
         List<Vulnerability> emptyList = vdb2.findByService(Services.POP3);
         assertEquals(emptyList, new ArrayList<Vulnerability>());
 
-        assertEquals(vdb2.findByService(Services.Unsassigned), v1);
+        assertEquals(vdb2.findByService(Services.Unsassigned).get(0), v1);
 
         List<Vulnerability> dns = vdb2.findByService(Services.DNS);
         assertEquals(dns.size(), 1);;
-        assertEquals(v3, dns.get(0));
+        assertEquals(v2, dns.get(0));
 
         List<Vulnerability> ftp = vdb2.findByService(Services.FTP);
         assertEquals(ftp.size(), 2);;
@@ -102,7 +102,7 @@ public class TestVulnDatabase {
     @Test
     void testFindBySeverity() {
         List<Vulnerability> medToHigh = vdb2.findBySeverity(Severity.Medium, Severity.High);
-        assertEquals(3, medToHigh.size());
+        assertEquals(medToHigh.size(), 3);
         assertTrue(medToHigh.contains(v2));
         assertTrue(medToHigh.contains(v3));
         assertTrue(medToHigh.contains(v4));
