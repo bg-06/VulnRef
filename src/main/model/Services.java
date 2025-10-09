@@ -1,6 +1,7 @@
 package model;
 
 public enum Services {
+    Unsassigned,
     FTP,
     SMB,
     NFS,
