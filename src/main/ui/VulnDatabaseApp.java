@@ -6,24 +6,43 @@ import java.util.List;
 
 import java.util.Scanner;
 
-
 import model.Services;
 import model.Severity;
 import model.VulnDatabase;
 import model.Vulnerability;
+
+import persistence.JsonReader;
+import persistence.JsonWriter;
+import java.io.FileNotFoundException;
+import java.io.IOException;
 
 public class VulnDatabaseApp {
     private VulnDatabase vdb;
     private Scanner scanner;
     private boolean isRunning;
 
+    private static final String JSON_STORE = "./data/vulnref.json";
+    private JsonWriter jsonWriter;
+    private JsonReader jsonReader;
+
+    /*
+     * MODIFIES: this
+     * EFFECTS: constructs the app, and initializes start loop
+     */
     public VulnDatabaseApp() {
         this.vdb = new VulnDatabase();
+        this.jsonWriter = new JsonWriter(JSON_STORE);
+        this.jsonReader = new JsonReader(JSON_STORE);
         this.scanner = new Scanner(System.in);
         this.isRunning = true;
         start();
     }
 
+    /*
+     * MODIFIES: this
+     * EFFECTS: prints welcome, runs main app loop, then closes scanner and
+     * terminates
+     */
     public void start() {
         System.out.println("Welcome to VulnRef Console Edition");
 
@@ -33,6 +52,11 @@ public class VulnDatabaseApp {
         System.out.println("Terminating");
     }
 
+    /*
+     * MODIFIES: this
+     * EFFECTS: shows the menu, reads a command, and forwards to main switch for
+     * processing. Main Loop.
+     */
     public void update() {
         while (isRunning) {
             printMenu();
@@ -44,6 +68,11 @@ public class VulnDatabaseApp {
 
     // Main display functions
     // ------------------------------------------------------------------------
+
+    /*
+     * MODIFIES: this
+     * EFFECTS: prints the main menu options
+     */
     private void printMenu() {
         System.out.println("---- MENU ----");
         System.out.println("1) Add vulnerability");
@@ -57,9 +86,15 @@ public class VulnDatabaseApp {
         System.out.println("9) Show entry by id");
         System.out.println("10) Edit entry");
         System.out.println("11) Delete entry");
+        System.out.println("12) Save to file");
+        System.out.println("13) Load from file");
         System.out.println("0) Quit");
     }
 
+    /*
+     * MODIFIES: this
+     * EFFECTS: forwards the user input to the correct command
+     */
     private void mainSwitch(String num) {
         switch (num) {
             case "1":
@@ -95,7 +130,17 @@ public class VulnDatabaseApp {
             case "11":
                 deleteItem();
                 break;
+            case "12":
+                saveDatabase();
+                break;
+            case "13":
+                loadDatabase();
+                break;
+
             case "0":
+                if (readConsoleBoolean("Save before quitting (yes/no)? ")) {
+                    saveDatabase();
+                }
                 isRunning = false;
                 break;
             default:
@@ -107,6 +152,11 @@ public class VulnDatabaseApp {
     // Main Action Functions
     // ------------------------------------------------------------------------
 
+    /*
+     * MODIFIES: this
+     * EFFECTS: makes a Vulnerability from console input and adds it to the
+     * database
+     */
     private void addItem() {
         String id = getConsoleString("Enter Unique ID: ");
         Services ser = readConsoleServices("Enter Service: ");
@@ -117,16 +167,24 @@ public class VulnDatabaseApp {
         List<String> tags = readConsoleCSV("Enter Tags (comma-seperated or leave blank): ");
         boolean fav = readConsoleBoolean("Mark as favorite (yes or no)?: ");
 
-
         vdb.addVulnerability(new Vulnerability(id, ser, cve, sev, desc, cmds, tags, fav));
         System.out.println("Added new vulnerability.");
     }
 
+    /*
+     * MODIFIES: this
+     * EFFECTS: prints all vulnerabilities in the database
+     */
     private void listItems() {
         List<Vulnerability> vulns = vdb.getAllVulnerabilities();
         listToConsoleOut(vulns);
     }
 
+    /*
+     * MODIFIES: this
+     * EFFECTS: prints vulnerabilities whose fields/tags/commands contain the
+     * keyword
+     */
     private void searchKeyword() {
         String keyword = getConsoleString("Enter Keyword: ");
         List<Vulnerability> vulns = vdb.findByKeyword(keyword);
@@ -134,12 +192,20 @@ public class VulnDatabaseApp {
 
     }
 
+    /*
+     * MODIFIES: this
+     * EFFECTS: prints vulnerabilities matching the selected service
+     */
     private void searchService() {
         Services service = readConsoleServices("Enter Service: ");
         List<Vulnerability> vulns = vdb.findByService(service);
         listToConsoleOut(vulns);
     }
 
+    /*
+     * MODIFIES: this
+     * EFFECTS: prints vulnerabilities whose severity is within the range [min,max]
+     */
     private void filterSeverity() {
         Severity min = readConsoleSeverity("Enter Min Severity: ");
         Severity max = readConsoleSeverity("Enter Min Severity: ");
@@ -147,17 +213,29 @@ public class VulnDatabaseApp {
         listToConsoleOut(vulns);
     }
 
+    /*
+     * MODIFIES: this
+     * EFFECTS: prints vulnerabilities containing all provided tags
+     */
     private void filterTags() {
         List<String> tags = readConsoleCSV("Enter Tags (comma-seperated or leave blank): ");
         List<Vulnerability> vulns = vdb.findByTag(tags);
         listToConsoleOut(vulns);
     }
 
+    /*
+     * MODIFIES: this
+     * EFFECTS: prints vulnerabilities marked as favorites
+     */
     private void filterFavorites() {
         List<Vulnerability> vulns = vdb.filterFavorites();
         listToConsoleOut(vulns);
     }
 
+    /*
+     * MODIFIES: this
+     * EFFECTS: prints vulnerabilities with datePublished within [start,end]
+     */
     private void filterDate() {
         LocalDate start = readConsoleDate("Enter start date (YYYY-MM-DD): ");
         LocalDate end = readConsoleDate("Enter end date (YYYY-MM-DD): ");
@@ -165,6 +243,10 @@ public class VulnDatabaseApp {
         listToConsoleOut(vulns);
     }
 
+    /*
+     * MODIFIES: this
+     * EFFECTS: prints the vulnerability with the given id, or no-entry found
+     */
     private void showById() {
         String id = getConsoleString("Enter ID: ");
         Vulnerability v = vdb.getById(id);
@@ -175,6 +257,10 @@ public class VulnDatabaseApp {
         }
     }
 
+    /*
+     * MODIFIES: this, Vulnerability in vdb
+     * EFFECTS: updates the fields of the Vulnerability selected
+     */
     private void editItem() {
         String id = getConsoleString("Enter ID: ");
         Vulnerability v = vdb.getById(id);
@@ -239,6 +325,11 @@ public class VulnDatabaseApp {
         }
     }
 
+    /*
+     * MODIFIES: this
+     * EFFECTS: removes the vulnerability with the given id if it exists then prints
+     * result
+     */
     private void deleteItem() {
         String id = getConsoleString("Enter ID: ");
         boolean deleteById = vdb.deleteById(id);
@@ -250,19 +341,57 @@ public class VulnDatabaseApp {
         }
     }
 
+    /*
+     * MODIFIES: this, ./data/vulnref.json
+     * EFFECTS: saves the current state of the database into a json file
+     */
+    private void saveDatabase() {
+        try {
+            jsonWriter.open();
+            jsonWriter.write(vdb);
+            jsonWriter.close();
+            System.out.println("Saved DB to " + JSON_STORE);
+        } catch (FileNotFoundException e) {
+            System.out.println("Unable to write: " + JSON_STORE);
+        }
+    }
+
+    /*
+     * MODIFIES: this
+     * EFFECTS: loads database from ./data/vulnref.json into current memory for
+     * modification
+     */
+    private void loadDatabase() {
+        try {
+            vdb = jsonReader.read();
+            System.out
+                    .println("Loaded DB from " + JSON_STORE + " (" + vdb.getAllVulnerabilities().size() + " entries)");
+        } catch (IOException e) {
+            System.out.println("Unable to read: " + JSON_STORE);
+        }
+    }
+
     // ------------------------------------------------------------------------
-
-
-
 
     // Helper Functions
     // ------------------------------------------------------------------------
 
+    /*
+     * REQUIRES: msg != null
+     * MODIFIES: this
+     * EFFECTS: prompts with msg and returns the next input line as-is
+     */
     private String getConsoleString(String msg) {
         System.out.print(msg + ": ");
         return scanner.nextLine();
     }
 
+    /*
+     * REQUIRES: msg != null
+     * MODIFIES: this
+     * EFFECTS: prompts with msg and returns the next input if service matches, else
+     * re-prompts user for valid service
+     */
     private Services readConsoleServices(String msg) {
         while (true) {
             System.out.println("Services: " + getServicesItems());
@@ -276,6 +405,13 @@ public class VulnDatabaseApp {
         }
     }
 
+    /*
+     * REQUIRES: msg != null
+     * MODIFIES: this
+     * EFFECTS: prompts with msg and returns the next input if severity matches,
+     * else
+     * re-prompts user for valid severity
+     */
     private Severity readConsoleSeverity(String msg) {
         while (true) {
             System.out.println("Severities: " + getSeverityItems());
@@ -289,6 +425,12 @@ public class VulnDatabaseApp {
         }
     }
 
+    /*
+     * REQUIRES: msg != null
+     * MODIFIES: this
+     * EFFECTS: prompts with msg and returns the list of strings from user input
+     * after seperated CSV into seperate list items
+     */
     private List<String> readConsoleCSV(String msg) {
         String line = getConsoleString(msg);
         List<String> out = new ArrayList<>();
@@ -304,6 +446,11 @@ public class VulnDatabaseApp {
         return out;
     }
 
+    /*
+     * REQUIRES: msg != null
+     * MODIFIES: this
+     * EFFECTS: returns true if user input starts with y, false otherwise
+     */
     private boolean readConsoleBoolean(String msg) {
         String input = getConsoleString(msg).toLowerCase();
         return input.startsWith("y");
@@ -320,6 +467,11 @@ public class VulnDatabaseApp {
         }
     }
 
+    /*
+     * REQUIRES: v != null
+     * MODIFIES: this
+     * EFFECTS: prints “no entries” if empty, otherwise prints out each entry
+     */
     private void listToConsoleOut(List<Vulnerability> v) {
         if (v.isEmpty()) {
             System.out.println("There are no entries");
@@ -330,6 +482,9 @@ public class VulnDatabaseApp {
         }
     }
 
+    /*
+     * EFFECTS: returns a comma separated string of all Services enum names
+     */
     private String getServicesItems() {
         List<String> servsToString = new ArrayList<>();
         Services[] servs = Services.values();
@@ -340,18 +495,18 @@ public class VulnDatabaseApp {
         }
 
         for (String string : servsToString) {
-            output = output + string + ", "; 
+            output = output + string + ", ";
         }
 
         return output;
     }
 
+    /*
+     * EFFECTS: returns a comma-separated string of all Severity enum names
+     */
     private String getSeverityItems() {
         List<String> servsToString = new ArrayList<>();
         Severity[] sevs = Severity.values();
-        for (Severity severity : sevs) {
-            System.out.println(severity.name());
-        }
         String output = "";
 
         for (Severity severity : sevs) {
@@ -359,12 +514,17 @@ public class VulnDatabaseApp {
         }
 
         for (String string : servsToString) {
-            output = output + string + ", "; 
+            output = output + string + ", ";
         }
 
         return output;
     }
 
+    /*
+     * REQUIRES: v != null
+     * MODIFIES: this
+     * EFFECTS: prints all fields of the vulnerability
+     */
     private void printEntry(Vulnerability v) {
         System.out.println("----------------------------------------");
         System.out.println("ID: " + v.getId());

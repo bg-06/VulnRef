@@ -1,0 +1,14 @@
+{"vulnerabilities": [{
+    "severity": "High",
+    "datePublished": "2025-10-24",
+    "examples": [],
+    "service": "FTP",
+    "cveId": "CVE-1111-1111",
+    "description": "desc",
+    "id": "id",
+    "favorite": true,
+    "tags": [
+        "HTB",
+        " Linux"
+    ]
+}]}
