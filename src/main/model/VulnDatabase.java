@@ -4,7 +4,13 @@ import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 
-public class VulnDatabase {
+import org.json.JSONArray;
+import org.json.JSONObject;
+import persistence.Writable;
+
+import persistence.Writable;
+
+public class VulnDatabase implements Writable {
 
     private List<Vulnerability> listOfVulnerabilities;
 
@@ -178,5 +184,21 @@ public class VulnDatabase {
         }
 
         return false;
+    }
+
+    @Override
+    public JSONObject toJson() {
+        JSONObject json = new JSONObject();
+        json.put("vulnerabilities", vulnerabilitiesToJson());
+        return json;
+    }
+
+    // EFFECTS: returns vulnerabilities in this database as a JSON array
+    private JSONArray vulnerabilitiesToJson() {
+        JSONArray jsonArray = new JSONArray();
+        for (Vulnerability v : listOfVulnerabilities) {
+            jsonArray.put(v.toJson());
+        }
+        return jsonArray;
     }
 }

@@ -16,7 +16,7 @@ import ca.ubc.cs.ExcludeFromJacocoGeneratedReport;
 public class JsonTest {
     protected void checkVulnerability(String id, Services affectedService, String cve, Severity severity, 
                                       String description, List<String> listOfCommands, List<String> listOfTags,
-                                      boolean favorite, Vulnerability v) {
+                                      boolean favorite, LocalDate date, Vulnerability v) {
         assertEquals(id, v.getId());
         assertEquals(affectedService, v.getAffectedService());
         assertEquals(cve, v.getCVE());
@@ -25,5 +25,6 @@ public class JsonTest {
         assertEquals(listOfCommands, v.getListOfCommands());
         assertEquals(listOfTags, v.getListOfTags());
         assertEquals(favorite, v.getIsFavorite());
+        assertEquals(date, v.getDatePublished());
     }
 }

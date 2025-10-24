@@ -9,6 +9,7 @@ import org.junit.jupiter.api.Test;
 import ca.ubc.cs.ExcludeFromJacocoGeneratedReport;
 
 import java.io.IOException;
+import java.time.LocalDate;
 import java.util.List;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -49,11 +50,11 @@ class JsonReaderTest extends JsonTest {
             assertEquals(2, list.size());
 
             checkVulnerability("uuidA", Services.FTP, "CVE-1234-1111", Severity.High,
-                    "desc1", new ArrayList<>(), new ArrayList<>(), true, list.get(0));
+                    "desc1", new ArrayList<>(), new ArrayList<>(), true, LocalDate.now(), list.get(0));
 
             checkVulnerability("uuidB", Services.SMB, "CVE-2222-3333", Severity.VeryHigh,
                     "desc2", new ArrayList<>(Arrays.asList("cmdA")), 
-                    new ArrayList<>(Arrays.asList("tagA", "tagB")), false, list.get(1));
+                    new ArrayList<>(Arrays.asList("tagA", "tagB")), false,  LocalDate.now(),  list.get(1));
         } catch (IOException e) {
             fail("Couldn't read from file");
         }

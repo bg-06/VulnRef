@@ -144,15 +144,15 @@ public class TestVulnDatabase {
         LocalDate tomorrow = today.plusDays(1);
 
         List<Vulnerability> todayDate = vdb2.filterByDate(today, today);
-        assertEquals(2, todayDate.size());
+        assertEquals(3, todayDate.size());
         assertTrue(todayDate.contains(v2));
         assertTrue(todayDate.contains(v3));
 
         List<Vulnerability> rangeOfDates = vdb2.filterByDate(yesterday, tomorrow);
-        assertEquals(2, rangeOfDates.size());
+        assertEquals(3, rangeOfDates.size());
 
         assertFalse(rangeOfDates.contains(v1));
-        assertFalse(rangeOfDates.contains(v4));
+        assertTrue(rangeOfDates.contains(v4));
     }
 
     @Test

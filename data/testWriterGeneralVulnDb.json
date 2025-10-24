@@ -1,24 +1,27 @@
-{
-  "vulnerabilities": [
+{"vulnerabilities": [
     {
-      "uuid": "uuidA",
-      "service": "FTP",
-      "cveId": "CVE-1234-1111",
-      "severity": "High",
-      "description": "desc1",
-      "examples": [],
-      "tags": [],
-      "favorite": true
+        "severity": "High",
+        "datePublished": "2025-10-24",
+        "examples": [],
+        "service": "FTP",
+        "cveId": "CVE-1234-1111",
+        "description": "desc1",
+        "id": "uuidA",
+        "favorite": true,
+        "tags": []
     },
     {
-      "uuid": "uuidB",
-      "service": "SMB",
-      "cveId": "CVE-2222-3333",
-      "severity": "VeryHigh",
-      "description": "desc2",
-      "examples": ["cmdA"],
-      "tags": ["tagA", "tagB"],
-      "favorite": false
+        "severity": "VeryHigh",
+        "datePublished": "2025-10-24",
+        "examples": ["cmdA"],
+        "service": "SMB",
+        "cveId": "CVE-2222-3333",
+        "description": "desc2",
+        "id": "uuidB",
+        "favorite": false,
+        "tags": [
+            "tagA",
+            "tagB"
+        ]
     }
-  ]
-}
+]}

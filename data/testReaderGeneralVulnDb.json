@@ -1,7 +1,7 @@
 {
     "vulnerabilities": [
     {
-      "uuid": "uuidA",
+      "id": "uuidA",
       "service": "FTP",
       "cveId": "CVE-1234-1111",
       "severity": "High",
@@ -11,7 +11,7 @@
       "favorite": true
     },
     {
-      "uuid": "uuidB",
+      "id": "uuidB",
       "service": "SMB",
       "cveId": "CVE-2222-3333",
       "severity": "VeryHigh",
