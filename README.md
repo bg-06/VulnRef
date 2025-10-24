@@ -22,3 +22,6 @@ I actively participate in CTFs and have been working through retired machines an
 - As a user, I want to be able to search by a service or keyword (ftp, smb, etc.) so I can find relevent entries fast.
 - As a user, I want to be able to add filters (date published, severity, etc.), tags (Windows, Linux, HTB, Pico, etc.), and favorites to my searches allowing for even more specific searches.
 - As a user, I want to be able to edit and delete existing entries to keep notes accurate and relevent. 
+
+- As a user, I want to be able to optionally save my collection of Vulnerability entries to a file.
+- As a user, I want to be able to load my collection of Vulnerabilities entries from a file into memory (if I so choose).
