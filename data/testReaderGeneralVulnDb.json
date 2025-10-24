@@ -1,0 +1,24 @@
+{
+    "vulnerabilities": [
+    {
+      "uuid": "uuidA",
+      "service": "FTP",
+      "cveId": "CVE-1234-1111",
+      "severity": "High",
+      "description": "desc1",
+      "examples": [],
+      "tags": [],
+      "favorite": true
+    },
+    {
+      "uuid": "uuidB",
+      "service": "SMB",
+      "cveId": "CVE-2222-3333",
+      "severity": "VeryHigh",
+      "description": "desc2",
+      "examples": ["cmdA"],
+      "tags": ["tagA", "tagB"],
+      "favorite": false
+    }
+  ]
+}
