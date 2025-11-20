@@ -95,6 +95,7 @@ public class VulnDatabaseApp {
      * MODIFIES: this
      * EFFECTS: forwards the user input to the correct command
      */
+    @SuppressWarnings("methodlength")
     private void mainSwitch(String num) {
         switch (num) {
             case "1":
@@ -261,6 +262,7 @@ public class VulnDatabaseApp {
      * MODIFIES: this, Vulnerability in vdb
      * EFFECTS: updates the fields of the Vulnerability selected
      */
+    @SuppressWarnings("methodlength")
     private void editItem() {
         String id = getConsoleString("Enter ID: ");
         Vulnerability v = vdb.getById(id);

@@ -1,4 +1,5 @@
 package persistence;
+
 import model.VulnDatabase;
 import org.json.JSONObject;
 
@@ -17,7 +18,7 @@ public class JsonWriter {
 
     // EFFECTS: constructs writer to write to destination file
     public JsonWriter(String destination) {
-       this.destination = destination;
+        this.destination = destination;
     }
 
     // MODIFIES: this
@@ -37,7 +38,7 @@ public class JsonWriter {
     // MODIFIES: this
     // EFFECTS: closes writer
     public void close() {
-       writer.close();
+        writer.close();
     }
 
     // MODIFIES: this

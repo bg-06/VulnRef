@@ -79,6 +79,7 @@ public class JsonReader {
                                             description, examples, tags, favorite);
         vdb.addVulnerability(v);
     }
+    
     // REQUIRES: jsonArray != null
     // EFFECTS: converts JSONArray of strings to a List<String>
     private List<String> toStringList(JSONArray jsonArray) {
