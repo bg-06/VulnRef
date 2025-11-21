@@ -1,14 +1,35 @@
-{"vulnerabilities": [{
-    "severity": "High",
-    "datePublished": "2025-10-24",
-    "examples": [],
-    "service": "FTP",
-    "cveId": "CVE-1111-1111",
-    "description": "desc",
-    "id": "id",
-    "favorite": true,
-    "tags": [
-        "HTB",
-        " Linux"
-    ]
-}]}
+{"vulnerabilities": [
+    {
+        "severity": "High",
+        "datePublished": "2025-11-20",
+        "examples": [],
+        "service": "FTP",
+        "cveId": "CVE-1111-1111",
+        "description": "desc",
+        "id": "id",
+        "favorite": true,
+        "tags": [
+            "HTB",
+            " Linux"
+        ]
+    },
+    {
+        "severity": "VeryLow",
+        "datePublished": "2025-11-20",
+        "examples": [
+            "asdf",
+            " sadf",
+            " hello"
+        ],
+        "service": "FTP",
+        "cveId": "",
+        "description": "something",
+        "id": "something",
+        "favorite": false,
+        "tags": [
+            "this",
+            " that",
+            " there"
+        ]
+    }
+]}

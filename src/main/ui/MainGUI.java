@@ -4,12 +4,14 @@ import model.VulnDatabase;
 import model.Vulnerability;
 import model.Services;
 import model.Severity;
+import persistence.JsonReader;
+import persistence.JsonWriter;
+import java.io.FileNotFoundException;
+import java.io.IOException;
 
 import javax.swing.*;
 import java.awt.*;
-import java.awt.event.ActionEvent;
-import java.awt.event.ActionListener;
-import java.awt.GridLayout;
+
 import javax.swing.event.ListSelectionListener;
 import javax.swing.event.ListSelectionEvent;
 
@@ -25,6 +27,10 @@ public class MainGUI extends JFrame {
 
     private JTextArea vulnDetails;
 
+    private static final String JSON_STORE = "./data/vulnref.json";
+    private JsonWriter jsonWriter;
+    private JsonReader jsonReader;
+
     public static void main(String[] args) {
         new MainGUI();
     }
@@ -35,6 +41,9 @@ public class MainGUI extends JFrame {
         vdb = new VulnDatabase();
         vulnListModel = new DefaultListModel<>();
         vulnList = new JList<>(vulnListModel);
+
+        jsonWriter = new JsonWriter(JSON_STORE);
+        jsonReader = new JsonReader(JSON_STORE);
 
         setDefaultCloseOperation(EXIT_ON_CLOSE);
         setPreferredSize(new Dimension(800, 600));
@@ -60,35 +69,86 @@ public class MainGUI extends JFrame {
         setVisible(true);
     }
 
+    @SuppressWarnings("methodlength")
     private JMenuBar menuBar() {
+
         JMenuBar menuBar = new JMenuBar();
-        JMenuItem addItem = new JMenuItem("Add Vuln");
-        JMenuItem saveItem = new JMenuItem("Save DB");
-        JMenuItem loadItem = new JMenuItem("Load DB");
-        JMenuItem exitItem = new JMenuItem("Exit App");
+
+        // File
+        JMenu fileMenu = new JMenu("File");
+        JMenuItem saveItem = new JMenuItem("Save");
+        JMenuItem loadItem = new JMenuItem("Load");
+        JMenuItem exitItem = new JMenuItem("Exit");
+
+        // Edit
+        JMenu editMenu = new JMenu("Edit");
+        JMenuItem addItem = new JMenuItem("Add vuln");
+        JMenuItem editItem = new JMenuItem("Edit selected");
+        JMenuItem removeItem = new JMenuItem("Remove selected");
+
+        // Search
+        JMenu searchMenu = new JMenu("Search");
+        JMenuItem searchIdItem = new JMenuItem("By ID");
+        JMenuItem searchKeywordItem = new JMenuItem("By keyword");
+        JMenuItem searchTagItem = new JMenuItem("By tag");
+
+        // Filter
+        JMenu filterMenu = new JMenu("Filter");
+        JMenuItem filterServiceItem = new JMenuItem("By service");
+        JMenuItem filterSeverityItem = new JMenuItem("By severity");
+        JMenuItem filterFavItem = new JMenuItem("Favorites only");
+
         JLabel sep1 = new JLabel("|");
         JLabel sep2 = new JLabel("|");
         JLabel sep3 = new JLabel("|");
+        JLabel sep4 = new JLabel("|");
 
-        menuBar.add(addItem);
+        fileMenu.add(saveItem);
+        fileMenu.add(loadItem);
+        fileMenu.addSeparator();
+        fileMenu.add(exitItem);
+
+        editMenu.add(addItem);
+        editMenu.add(editItem);
+        editMenu.add(removeItem);
+
+        searchMenu.add(searchIdItem);
+        searchMenu.add(searchKeywordItem);
+        searchMenu.add(searchTagItem);
+
+        filterMenu.add(filterServiceItem);
+        filterMenu.add(filterSeverityItem);
+        filterMenu.add(filterFavItem);
+
+        menuBar.add(fileMenu);
         menuBar.add(sep1);
-        menuBar.add(saveItem);
+        menuBar.add(editMenu);
         menuBar.add(sep2);
-        menuBar.add(loadItem);
+        menuBar.add(searchMenu);
         menuBar.add(sep3);
-        menuBar.add(exitItem);
+        menuBar.add(filterMenu);
+        menuBar.add(sep4);
 
-        addItem.addActionListener(new ActionListener() {
-            @Override
-            public void actionPerformed(ActionEvent e) {
-                showAddVulnDialog();
-            }
-        });
+        saveItem.addActionListener(e -> saveDatabase());
+        loadItem.addActionListener(e -> loadDatabase());
+        exitItem.addActionListener(e -> saveBeforeExit());
+
+        addItem.addActionListener(e -> addVulnDialog());
+        editItem.addActionListener(e -> editVulnDialog());
+        removeItem.addActionListener(e -> removeSelectedVuln());
+
+        searchIdItem.addActionListener(e -> loadDatabase()); // TODO
+        searchKeywordItem.addActionListener(e -> loadDatabase()); // TODO
+        searchTagItem.addActionListener(e -> loadDatabase()); // TODO
+
+        filterServiceItem.addActionListener(e -> loadDatabase()); // TODO
+        filterSeverityItem.addActionListener(e -> loadDatabase()); // TODO
+        filterFavItem.addActionListener(e -> loadDatabase()); // TODO
 
         return menuBar;
     }
 
-    public void refreshList() {
+    private void refreshList() {
         vulnListModel.clear();
         for (Vulnerability v : vdb.getAllVulnerabilities()) {
             vulnListModel.addElement(v.getId());
@@ -117,7 +177,88 @@ public class MainGUI extends JFrame {
 
     }
 
-    private void showAddVulnDialog() {
+    private List<String> readCSV(String msg) {
+        List<String> out = new ArrayList<>();
+        if (msg.isEmpty()) {
+            return out;
+        }
+        for (String s : msg.split(",")) {
+            String t = s;
+            if (!t.isEmpty()) {
+                out.add(t);
+            }
+        }
+        return out;
+    }
+
+    private String displayVulnInfo(Vulnerability v) {
+        String out = "----------------------------------------" + "\n"
+                + "ID: " + v.getId() + "\n"
+                + "Service: " + v.getAffectedService() + "\n"
+                + "CVE: " + v.getCVE() + "\n"
+                + "Severity: " + v.getSeverity() + "\n"
+                + "Description: " + v.getDescription() + "\n"
+                + "Commands: " + String.join(" | ", v.getListOfCommands()) + "\n"
+                + "Tags: " + String.join(", ", v.getListOfTags()) + "\n"
+                + "Favorite: " + v.getIsFavorite() + "\n"
+                + "Date Published: " + v.getDatePublished() + "\n"
+                + "----------------------------------------";
+        return out;
+    }
+
+    /*
+     * MODIFIES: this, ./data/vulnref.json
+     * EFFECTS: saves the current state of the database into a json file
+     */
+    private void saveDatabase() {
+        try {
+            jsonWriter.open();
+            jsonWriter.write(vdb);
+            jsonWriter.close();
+            JOptionPane.showMessageDialog(this, "Saved DB to " + JSON_STORE, "Saved", JOptionPane.INFORMATION_MESSAGE);
+        } catch (FileNotFoundException e) {
+            JOptionPane.showMessageDialog(this, "Unable to write: " + JSON_STORE, "Error", JOptionPane.ERROR_MESSAGE);
+        }
+    }
+
+    /*
+     * MODIFIES: this
+     * EFFECTS: loads database from ./data/vulnref.json into current memory for
+     * modification
+     */
+    private void loadDatabase() {
+        try {
+            vdb = jsonReader.read();
+            refreshList();
+            vulnDetails.setText("");
+            JOptionPane.showMessageDialog(this,
+                    "Loaded DB from: " + JSON_STORE + " (" + vdb.getAllVulnerabilities().size() + " entries)", "Loaded",
+                    JOptionPane.INFORMATION_MESSAGE);
+        } catch (IOException e) {
+            JOptionPane.showMessageDialog(this, "Unable to read: " + JSON_STORE, "Error", JOptionPane.ERROR_MESSAGE);
+        }
+    }
+
+    private void saveBeforeExit() {
+        int choice = JOptionPane.showConfirmDialog(
+                this,
+                "Save before exiting?",
+                "Exit",
+                JOptionPane.YES_NO_CANCEL_OPTION);
+
+        if (choice == JOptionPane.CANCEL_OPTION || choice == JOptionPane.CLOSED_OPTION) {
+            return;
+        }
+
+        if (choice == JOptionPane.YES_OPTION) {
+            saveDatabase();
+        }
+
+        System.exit(0);
+    }
+
+    @SuppressWarnings("methodlength")
+    private void addVulnDialog() {
         JPanel panel = new JPanel(new GridLayout(0, 2));
 
         JTextField idField = new JTextField();
@@ -150,8 +291,7 @@ public class MainGUI extends JFrame {
                 this,
                 panel,
                 "Add Vuln",
-                JOptionPane.OK_CANCEL_OPTION
-        );
+                JOptionPane.OK_CANCEL_OPTION);
 
         if (result == JOptionPane.OK_OPTION) {
             String id = idField.getText();
@@ -168,34 +308,108 @@ public class MainGUI extends JFrame {
             refreshList();
         }
     }
+    
+    @SuppressWarnings("methodlength")
+    private void editVulnDialog() {
+        String selectedId = vulnList.getSelectedValue();
+        if (selectedId == null) {
+            JOptionPane.showMessageDialog(this,
+                    "Pick a vuln from the list",
+                    "Select Vuln",
+                    JOptionPane.WARNING_MESSAGE);
+            return;
+        }
 
-    private List<String> readCSV(String msg) {
-        List<String> out = new ArrayList<>();
-        if (msg.isEmpty()) {
-            return out;
-        }
-        for (String s : msg.split(",")) {
-            String t = s;
-            if (!t.isEmpty()) {
-                out.add(t);
+        Vulnerability v = vdb.getById(selectedId);
+
+        JPanel panel = new JPanel(new GridLayout(0, 2));
+
+        JTextField idField = new JTextField(v.getId());
+        JComboBox<Services> serviceBox = new JComboBox<>(Services.values());
+        serviceBox.setSelectedItem(v.getAffectedService());
+
+        JTextField cveField = new JTextField(v.getCVE());
+        JComboBox<Severity> severityBox = new JComboBox<>(Severity.values());
+        severityBox.setSelectedItem(v.getSeverity());
+
+        JTextField descField = new JTextField(v.getDescription());
+        JTextField cmdsField = new JTextField(String.join(", ", v.getListOfCommands()));
+        JTextField tagsField = new JTextField(String.join(", ", v.getListOfTags()));
+        JCheckBox favBox = new JCheckBox("Mark as favorite", v.getIsFavorite());
+
+        panel.add(new JLabel("ID:"));
+        panel.add(idField);
+        panel.add(new JLabel("Service:"));
+        panel.add(serviceBox);
+        panel.add(new JLabel("CVE:"));
+        panel.add(cveField);
+        panel.add(new JLabel("Severity:"));
+        panel.add(severityBox);
+        panel.add(new JLabel("Description:"));
+        panel.add(descField);
+        panel.add(new JLabel("Commands (comma-separated):"));
+        panel.add(cmdsField);
+        panel.add(new JLabel("Tags (comma-separated):"));
+        panel.add(tagsField);
+        panel.add(new JLabel(""));
+        panel.add(favBox);
+
+        int result = JOptionPane.showConfirmDialog(
+                this,
+                panel,
+                "Edit Vuln",
+                JOptionPane.OK_CANCEL_OPTION);
+
+        if (result == JOptionPane.OK_OPTION) {
+            v.setId(idField.getText());
+            v.setAffectedService((Services) serviceBox.getSelectedItem());
+            v.setCVE(cveField.getText());
+            v.setSeverity((Severity) severityBox.getSelectedItem());
+            v.setDescription(descField.getText());
+            v.setFavoriteStatus(favBox.isSelected());
+
+            List<String> newCmds = readCSV(cmdsField.getText());
+            for (String c : new ArrayList<>(v.getListOfCommands())) {
+                v.removeFromListOfCommands(c);
             }
+            for (String c : newCmds) {
+                v.addToListOfCommands(c);
+            }
+
+            List<String> newTags = readCSV(tagsField.getText());
+            for (String t : new ArrayList<>(v.getListOfTags())) {
+                v.removeFromListOfTags(t);
+            }
+            for (String t : newTags) {
+                v.addToListOfTags(t);
+            }
+
+            refreshList();
+            vulnDetails.setText(displayVulnInfo(v));
         }
-        return out;
     }
 
-    private String displayVulnInfo(Vulnerability v) {
-        String out = "----------------------------------------" + "\n"
-                + "ID: " + v.getId() + "\n"
-                + "Service: " + v.getAffectedService() + "\n"
-                + "CVE: " + v.getCVE() + "\n"
-                + "Severity: " + v.getSeverity() + "\n"
-                + "Description: " + v.getDescription() + "\n"
-                + "Commands: " + String.join(" | ", v.getListOfCommands()) + "\n"
-                + "Tags: " + String.join(", ", v.getListOfTags()) + "\n"
-                + "Favorite: " + v.getIsFavorite() + "\n"
-                + "Date Published: " + v.getDatePublished() + "\n"
-                + "----------------------------------------";
-        return out;
+    private void removeSelectedVuln() {
+        String selectedId = vulnList.getSelectedValue();
+        if (selectedId == null) {
+            JOptionPane.showMessageDialog(this,
+                    "Pick a vuln from the list",
+                    "Select Vuln",
+                    JOptionPane.WARNING_MESSAGE);
+            return;
+        }
+
+        int choice = JOptionPane.showConfirmDialog(
+                this,
+                "Remove vuln with ID: " + selectedId + "?",
+                "Remove vuln",
+                JOptionPane.YES_NO_OPTION);
+
+        if (choice == JOptionPane.YES_OPTION) {
+            vdb.deleteById(selectedId);
+            refreshList();
+            vulnDetails.setText("");
+        }
     }
 
 }
