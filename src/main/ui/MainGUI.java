@@ -33,11 +33,19 @@ public class MainGUI extends JFrame {
     private JsonWriter jsonWriter;
     private JsonReader jsonReader;
 
+    /*
+     * EFFECTS: shows splash screen, then displays main GUI application.
+     */
     public static void main(String[] args) {
         new SplashScreen();
         new MainGUI();
     }
 
+    /*
+     * MODIFIES: this
+     * EFFECTS: initializes vulnDatabase, swing components, and instantiates main
+     * GUI
+     */
     public MainGUI() {
         super("VulnRef");
 
@@ -72,6 +80,11 @@ public class MainGUI extends JFrame {
         setVisible(true);
     }
 
+    /*
+     * MODIFIES: this
+     * EFFECTS: creates a swing menu bar for GUI and wires buttons to proper evnets
+     * and listeners
+     */
     @SuppressWarnings("methodlength")
     private JMenuBar menuBar() {
 
@@ -162,6 +175,11 @@ public class MainGUI extends JFrame {
         return menuBar;
     }
 
+    /*
+     * REQUIRES: vdb != null
+     * MODIFIES: this
+     * EFFECTS: clears all list elements are re-populates with IDs from vdb
+     */
     private void refreshList() {
         vulnListModel.clear();
         for (Vulnerability v : vdb.getAllVulnerabilities()) {
@@ -169,6 +187,12 @@ public class MainGUI extends JFrame {
         }
     }
 
+    /*
+     * REQUIRES: results, msg != null
+     * MODIFIES: this
+     * EFFECTS: replaces left ID list with vulns from results, and shows message
+     * based on result and msg
+     */
     private void searchResults(List<Vulnerability> results, String msg) {
         vulnListModel.clear();
         for (Vulnerability v : results) {
@@ -182,6 +206,12 @@ public class MainGUI extends JFrame {
         }
     }
 
+    /*
+     * REQUIRES: results, msg != null
+     * MODIFIES: this
+     * EFFECTS: replaces left ID list with vulns from results, and shows message
+     * based on result and msg
+     */
     private void filterResults(List<Vulnerability> results, String msg) {
         vulnListModel.clear();
         for (Vulnerability v : results) {
@@ -195,6 +225,12 @@ public class MainGUI extends JFrame {
         }
     }
 
+    /*
+     * REQUIRES: vulnList != null
+     * MODIFIES: this
+     * EFFECTS: adds a listener to the list on the right so we can tell when and
+     * what item user has selected
+     */
     private void addListEventSelectionListener() {
         vulnList.addListSelectionListener(
                 new ListSelectionListener() {
@@ -217,6 +253,11 @@ public class MainGUI extends JFrame {
 
     }
 
+    /*
+     * REQUIRES: msg != null
+     * EFFECTS: parses msg for commas and returns list of strings with the parsed
+     * items
+     */
     private List<String> readCSV(String msg) {
         List<String> out = new ArrayList<>();
         if (msg.isEmpty()) {
@@ -231,6 +272,10 @@ public class MainGUI extends JFrame {
         return out;
     }
 
+    /*
+     * REQUIRES: v != null
+     * EFFECTS: returns string of information stored in v in simple text format
+     */
     private String displayVulnInfo(Vulnerability v) {
         String out = "----------------------------------------" + "\n"
                 + "ID: " + v.getId() + "\n"
@@ -279,6 +324,11 @@ public class MainGUI extends JFrame {
         }
     }
 
+    /*
+     * MODIFIES: this
+     * EFFECTS: prompts user asking if they want to save and terminates the program
+     * after an answer is given
+     */
     private void saveBeforeExit() {
         int choice = JOptionPane.showConfirmDialog(
                 this,
@@ -297,6 +347,12 @@ public class MainGUI extends JFrame {
         System.exit(0);
     }
 
+    /*
+     * REQUIRES: vdb != null
+     * MODIFIES: this
+     * EFFECTS: shows a dialog for adding a new vuln. If user clicks "OK" it creates
+     * a vuln, adds to vdb, and refreshes left side list
+     */
     @SuppressWarnings("methodlength")
     private void addVulnDialog() {
         JPanel panel = new JPanel(new GridLayout(0, 2));
@@ -349,6 +405,12 @@ public class MainGUI extends JFrame {
         }
     }
 
+    /*
+     * REQUIRES: vdb != null
+     * MODIFIES: this
+     * EFFECTS: shows a dialog for editing an existing vuln. If user clicks "OK" it
+     * updates existing vuln information, and refreshes left side list
+     */
     @SuppressWarnings("methodlength")
     private void editVulnDialog() {
         String selectedId = vulnList.getSelectedValue();
@@ -429,6 +491,12 @@ public class MainGUI extends JFrame {
         }
     }
 
+    /*
+     * REQUIRES: vdb != null
+     * MODIFIES: this
+     * EFFECTS: creates a remove prompt, removes the current item selected in left
+     * list if selects "OK"
+     */
     private void removeSelectedVuln() {
         String selectedId = vulnList.getSelectedValue();
         if (selectedId == null) {
@@ -452,6 +520,12 @@ public class MainGUI extends JFrame {
         }
     }
 
+    /*
+     * REQUIRES: vdb != null
+     * MODIFIES: this
+     * EFFECTS: shows a dialog asking user for ID. Shows all items with that id in
+     * left side list.
+     */
     private void searchById() {
         String input = JOptionPane.showInputDialog(this, "Enter ID to search:");
 
@@ -475,6 +549,12 @@ public class MainGUI extends JFrame {
         vulnDetails.setText(displayVulnInfo(v));
     }
 
+    /*
+     * REQUIRES: vdb != null
+     * MODIFIES: this
+     * EFFECTS: shows a dialog asking user for keyword. Shows all items with that
+     * keyword in left side list.
+     */
     private void searchByKeyword() {
         String keyword = JOptionPane.showInputDialog(this, "Enter keyword:");
 
@@ -486,6 +566,12 @@ public class MainGUI extends JFrame {
         searchResults(results, keyword);
     }
 
+    /*
+     * REQUIRES: vdb != null
+     * MODIFIES: this
+     * EFFECTS: shows a dialog asking user for tag. Shows all items with that tag in
+     * left side list.
+     */
     private void searchByTag() {
         String input = JOptionPane.showInputDialog(this,
                 "Enter tags (comma-separated):");
@@ -503,6 +589,12 @@ public class MainGUI extends JFrame {
         searchResults(results, String.join(", ", tags));
     }
 
+    /*
+     * REQUIRES: vdb != null
+     * MODIFIES: this
+     * EFFECTS: shows a dialog asking user for service. Shows all items with that
+     * service in left side list.
+     */
     private void filterByService() {
         Services choice = (Services) JOptionPane.showInputDialog(
                 this,
@@ -521,6 +613,12 @@ public class MainGUI extends JFrame {
         filterResults(results, choice.toString());
     }
 
+    /*
+     * REQUIRES: vdb != null
+     * MODIFIES: this
+     * EFFECTS: shows a dialog asking user for severity range. Shows all items in
+     * range in left side list.
+     */
     private void filterBySeverity() {
         JComboBox<Severity> minBox = new JComboBox<>(Severity.values());
         JComboBox<Severity> maxBox = new JComboBox<>(Severity.values());
@@ -548,6 +646,11 @@ public class MainGUI extends JFrame {
         filterResults(results, "from " + min + " to " + max);
     }
 
+    /*
+     * REQUIRES: vdb != null
+     * MODIFIES: this
+     * EFFECTS: Shows all items marked as favorite in left side list.
+     */
     private void filterByFavorites() {
         List<Vulnerability> results = vdb.filterFavorites();
         filterResults(results, "favorites");

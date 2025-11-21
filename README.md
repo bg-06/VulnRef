@@ -25,3 +25,12 @@ I actively participate in CTFs and have been working through retired machines an
 
 - As a user, I want to be able to optionally save my collection of Vulnerability entries to a file.
 - As a user, I want to be able to load my collection of Vulnerabilities entries from a file into memory (if I so choose).
+
+## Instructions for End User
+
+- You can view the panel that displays the Xs that have already been added to the Y by looking at the left colummn and selecting a vuln for more details.
+- You can generate the first required action related to the user story "adding multiple Xs to a Y" by clicking "Edit" then "Add vuln", "Edit", or "Delete" which allows you to fill a prompt with information and after pressing "OK" it updates the UI.
+- You can generate the second required action related to the user story "adding multiple Xs to a Y" by clicking "Search" or "Filter" then "By Service", or any of the other options which allows you to fill a prompt with information and after pressing "OK" it updates the UI.
+- You can locate my visual component by starting the application and observing the splash screen which contains a png.
+- You can save the state of my application by clicking "File" then "Save" which writes to the JSON file in ./data based on current database.
+- You can reload the state of my application by clicking "File" then "Load" which reads from the JSON file in ./data and updates UI.

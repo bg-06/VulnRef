@@ -8,7 +8,11 @@ import ca.ubc.cs.ExcludeFromJacocoGeneratedReport;
 
 @ExcludeFromJacocoGeneratedReport
 public class SplashScreen extends JWindow {
-
+    /*
+     * REQUIRES: image file at path ./data/2433660.png
+     * MODIFIES: this
+     * EFFECTS: creates a small splash screen with an image and shows it for ~2 seconds, then disposes of itself
+     */
     public SplashScreen() {
         JPanel content = new JPanel(new BorderLayout());
 
