@@ -31,5 +31,16 @@
             " that",
             " there"
         ]
+    },
+    {
+        "severity": "Medium",
+        "datePublished": "2025-11-20",
+        "examples": ["the"],
+        "service": "FTP",
+        "cveId": "asdf",
+        "description": "desc",
+        "id": "some",
+        "favorite": false,
+        "tags": ["Linux"]
     }
 ]}

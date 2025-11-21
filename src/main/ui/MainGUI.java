@@ -98,6 +98,10 @@ public class MainGUI extends JFrame {
         JMenuItem filterSeverityItem = new JMenuItem("By severity");
         JMenuItem filterFavItem = new JMenuItem("Favorites only");
 
+        // Reset
+        JMenuItem resetSearch = new JMenuItem("Reset search");
+        JMenuItem resetFilter = new JMenuItem("Reset filters");
+
         JLabel sep1 = new JLabel("|");
         JLabel sep2 = new JLabel("|");
         JLabel sep3 = new JLabel("|");
@@ -115,10 +119,14 @@ public class MainGUI extends JFrame {
         searchMenu.add(searchIdItem);
         searchMenu.add(searchKeywordItem);
         searchMenu.add(searchTagItem);
+        searchMenu.addSeparator();
+        searchMenu.add(resetSearch);
 
         filterMenu.add(filterServiceItem);
         filterMenu.add(filterSeverityItem);
         filterMenu.add(filterFavItem);
+        filterMenu.addSeparator();
+        filterMenu.add(resetFilter);
 
         menuBar.add(fileMenu);
         menuBar.add(sep1);
@@ -137,13 +145,16 @@ public class MainGUI extends JFrame {
         editItem.addActionListener(e -> editVulnDialog());
         removeItem.addActionListener(e -> removeSelectedVuln());
 
-        searchIdItem.addActionListener(e -> loadDatabase()); // TODO
-        searchKeywordItem.addActionListener(e -> loadDatabase()); // TODO
-        searchTagItem.addActionListener(e -> loadDatabase()); // TODO
+        searchIdItem.addActionListener(e -> searchById());
+        searchKeywordItem.addActionListener(e -> searchByKeyword());
+        searchTagItem.addActionListener(e -> searchByTag());
 
-        filterServiceItem.addActionListener(e -> loadDatabase()); // TODO
-        filterSeverityItem.addActionListener(e -> loadDatabase()); // TODO
-        filterFavItem.addActionListener(e -> loadDatabase()); // TODO
+        filterServiceItem.addActionListener(e -> filterByService());
+        filterSeverityItem.addActionListener(e -> filterBySeverity());
+        filterFavItem.addActionListener(e -> filterByFavorites());
+
+        resetSearch.addActionListener(e -> refreshList());
+        resetFilter.addActionListener(e -> refreshList());
 
         return menuBar;
     }
@@ -152,6 +163,32 @@ public class MainGUI extends JFrame {
         vulnListModel.clear();
         for (Vulnerability v : vdb.getAllVulnerabilities()) {
             vulnListModel.addElement(v.getId());
+        }
+    }
+
+    private void searchResults(List<Vulnerability> results, String msg) {
+        vulnListModel.clear();
+        for (Vulnerability v : results) {
+            vulnListModel.addElement(v.getId());
+        }
+
+        if (results.isEmpty()) {
+            vulnDetails.setText("No results for " + msg);
+        } else {
+            vulnDetails.setText("Found " + results.size() + " result(s) for " + msg);
+        }
+    }
+
+    private void filterResults(List<Vulnerability> results, String msg) {
+        vulnListModel.clear();
+        for (Vulnerability v : results) {
+            vulnListModel.addElement(v.getId());
+        }
+
+        if (results.isEmpty()) {
+            vulnDetails.setText("No results for " + msg);
+        } else {
+            vulnDetails.setText("Showing " + results.size() + " result(s) for " + msg);
         }
     }
 
@@ -308,7 +345,7 @@ public class MainGUI extends JFrame {
             refreshList();
         }
     }
-    
+
     @SuppressWarnings("methodlength")
     private void editVulnDialog() {
         String selectedId = vulnList.getSelectedValue();
@@ -410,6 +447,107 @@ public class MainGUI extends JFrame {
             refreshList();
             vulnDetails.setText("");
         }
+    }
+
+    private void searchById() {
+        String input = JOptionPane.showInputDialog(this, "Enter ID to search:");
+
+        if (input.isEmpty()) {
+            return;
+        }
+
+        Vulnerability v = vdb.getById(input);
+
+        if (v == null) {
+            JOptionPane.showMessageDialog(this,
+                    "No vuln found with ID: " + input,
+                    "Search by ID",
+                    JOptionPane.INFORMATION_MESSAGE);
+            return;
+        }
+
+        vulnListModel.clear();
+        vulnListModel.addElement(v.getId());
+
+        vulnDetails.setText(displayVulnInfo(v));
+    }
+
+    private void searchByKeyword() {
+        String keyword = JOptionPane.showInputDialog(this, "Enter keyword:");
+
+        if (keyword.isEmpty()) {
+            return;
+        }
+
+        List<Vulnerability> results = vdb.findByKeyword(keyword);
+        searchResults(results, keyword);
+    }
+
+    private void searchByTag() {
+        String input = JOptionPane.showInputDialog(this,
+                "Enter tags (comma-separated):");
+
+        if (input.isEmpty()) {
+            return;
+        }
+
+        List<String> tags = readCSV(input);
+        if (tags.isEmpty()) {
+            return;
+        }
+
+        List<Vulnerability> results = vdb.findByTag(tags);
+        searchResults(results, String.join(", ", tags));
+    }
+
+    private void filterByService() {
+        Services choice = (Services) JOptionPane.showInputDialog(
+                this,
+                "Pick a service:",
+                "Filter by service",
+                JOptionPane.PLAIN_MESSAGE,
+                null,
+                Services.values(),
+                Services.values()[0]);
+
+        if (choice == null) {
+            return;
+        }
+
+        List<Vulnerability> results = vdb.findByService(choice);
+        filterResults(results, choice.toString());
+    }
+
+    private void filterBySeverity() {
+        JComboBox<Severity> minBox = new JComboBox<>(Severity.values());
+        JComboBox<Severity> maxBox = new JComboBox<>(Severity.values());
+
+        JPanel panel = new JPanel(new GridLayout(0, 2));
+        panel.add(new JLabel("Min severity:"));
+        panel.add(minBox);
+        panel.add(new JLabel("Max severity:"));
+        panel.add(maxBox);
+
+        int result = JOptionPane.showConfirmDialog(
+                this,
+                panel,
+                "Filter by severity",
+                JOptionPane.OK_CANCEL_OPTION);
+
+        if (result != JOptionPane.OK_OPTION) {
+            return;
+        }
+
+        Severity min = (Severity) minBox.getSelectedItem();
+        Severity max = (Severity) maxBox.getSelectedItem();
+
+        List<Vulnerability> results = vdb.findBySeverity(min, max);
+        filterResults(results, "from " + min + " to " + max);
+    }
+
+    private void filterByFavorites() {
+        List<Vulnerability> results = vdb.filterFavorites();
+        filterResults(results, "favorites");
     }
 
 }
