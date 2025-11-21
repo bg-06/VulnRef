@@ -1,7 +1,7 @@
 {"vulnerabilities": [
     {
         "severity": "High",
-        "datePublished": "2025-10-24",
+        "datePublished": "2025-11-21",
         "examples": [],
         "service": "FTP",
         "cveId": "CVE-1234-1111",
@@ -12,7 +12,7 @@
     },
     {
         "severity": "VeryHigh",
-        "datePublished": "2025-10-24",
+        "datePublished": "2025-11-21",
         "examples": ["cmdA"],
         "service": "SMB",
         "cveId": "CVE-2222-3333",

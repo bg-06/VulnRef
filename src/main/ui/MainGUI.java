@@ -13,13 +13,15 @@ import javax.swing.*;
 import java.awt.*;
 
 import javax.swing.event.ListSelectionListener;
+
 import javax.swing.event.ListSelectionEvent;
 
 import java.util.List;
 import java.util.ArrayList;
+import ca.ubc.cs.ExcludeFromJacocoGeneratedReport;
 
+@ExcludeFromJacocoGeneratedReport
 public class MainGUI extends JFrame {
-
     private VulnDatabase vdb;
 
     private DefaultListModel<String> vulnListModel;
@@ -32,6 +34,7 @@ public class MainGUI extends JFrame {
     private JsonReader jsonReader;
 
     public static void main(String[] args) {
+        new SplashScreen();
         new MainGUI();
     }
 

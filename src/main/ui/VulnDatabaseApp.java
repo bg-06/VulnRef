@@ -16,6 +16,9 @@ import persistence.JsonWriter;
 import java.io.FileNotFoundException;
 import java.io.IOException;
 
+import ca.ubc.cs.ExcludeFromJacocoGeneratedReport;
+
+@ExcludeFromJacocoGeneratedReport
 public class VulnDatabaseApp {
     private VulnDatabase vdb;
     private Scanner scanner;

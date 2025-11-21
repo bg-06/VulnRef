@@ -1,7 +1,7 @@
 {"vulnerabilities": [
     {
         "severity": "High",
-        "datePublished": "2025-11-20",
+        "datePublished": "2025-11-21",
         "examples": [],
         "service": "FTP",
         "cveId": "CVE-1111-1111",
@@ -15,7 +15,7 @@
     },
     {
         "severity": "VeryLow",
-        "datePublished": "2025-11-20",
+        "datePublished": "2025-11-21",
         "examples": [
             "asdf",
             " sadf",
@@ -34,7 +34,7 @@
     },
     {
         "severity": "Medium",
-        "datePublished": "2025-11-20",
+        "datePublished": "2025-11-21",
         "examples": ["the"],
         "service": "FTP",
         "cveId": "asdf",
@@ -42,5 +42,16 @@
         "id": "some",
         "favorite": false,
         "tags": ["Linux"]
+    },
+    {
+        "severity": "Low",
+        "datePublished": "2025-11-21",
+        "examples": [],
+        "service": "NFS",
+        "cveId": "",
+        "description": "",
+        "id": "e",
+        "favorite": true,
+        "tags": []
     }
 ]}
