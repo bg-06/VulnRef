@@ -24,9 +24,10 @@ public class VulnDatabase implements Writable {
     /*
      * REQUIRES: v != null
      * MODIFIES: this
-     * EFFECTS: adds v to the database and returns true if adding works
+     * EFFECTS: adds v to the database and returns true if adding works. Logs events
      */
     public boolean addVulnerability(Vulnerability v) {
+        EventLog.getInstance().logEvent(new Event("Added a new vulnerability with id: " + v.getId() + "\n"));
         return listOfVulnerabilities.add(v);
     }
 
@@ -178,6 +179,8 @@ public class VulnDatabase implements Writable {
 
         for (int i = 0; i < listOfVulnerabilities.size(); i++) {
             if (id.equals(listOfVulnerabilities.get(i).getId())) {
+                EventLog.getInstance().logEvent(
+                        new Event("Removed vulnerability with id: " + listOfVulnerabilities.get(i).getId() + "\n"));
                 listOfVulnerabilities.remove(i);
                 return true;
             }
@@ -190,6 +193,7 @@ public class VulnDatabase implements Writable {
     public JSONObject toJson() {
         JSONObject json = new JSONObject();
         json.put("vulnerabilities", vulnerabilitiesToJson());
+        EventLog.getInstance().logEvent(new Event("Updated to JSON save file \n"));
         return json;
     }
 

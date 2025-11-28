@@ -2,6 +2,8 @@ package ui;
 
 import model.VulnDatabase;
 import model.Vulnerability;
+import model.EventLog;
+import model.Event;
 import model.Services;
 import model.Severity;
 import persistence.JsonReader;
@@ -342,6 +344,11 @@ public class MainGUI extends JFrame {
 
         if (choice == JOptionPane.YES_OPTION) {
             saveDatabase();
+        }
+
+        EventLog log = EventLog.getInstance();
+        for (Event e : log) {
+            System.out.println(e.toString());
         }
 
         System.exit(0);

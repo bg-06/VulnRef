@@ -6,6 +6,8 @@ import java.util.List;
 
 import java.util.Scanner;
 
+import model.Event;
+import model.EventLog;
 import model.Services;
 import model.Severity;
 import model.VulnDatabase;
@@ -52,6 +54,12 @@ public class VulnDatabaseApp {
         update();
 
         scanner.close();
+
+        EventLog log = EventLog.getInstance();
+        for (Event e : log) {
+            System.out.println(e.toString());
+        }
+        
         System.out.println("Terminating");
     }
 

@@ -34,3 +34,42 @@ I actively participate in CTFs and have been working through retired machines an
 - You can locate my visual component by starting the application and observing the splash screen which contains a png.
 - You can save the state of my application by clicking "File" then "Save" which writes to the JSON file in ./data based on current database.
 - You can reload the state of my application by clicking "File" then "Load" which reads from the JSON file in ./data and updates UI.
+
+## Phase 4: Task 2
+
+Sample event log with loading, adding, favoriting, removing, and saving.
+
+Thu Nov 27 17:05:26 PST 2025
+Added a new vulnerability with id: id
+
+Thu Nov 27 17:05:26 PST 2025
+Added a new vulnerability with id: something
+
+Thu Nov 27 17:05:26 PST 2025
+Added a new vulnerability with id: some
+
+Thu Nov 27 17:05:26 PST 2025
+Added a new vulnerability with id: a
+
+Thu Nov 27 17:05:31 PST 2025
+Added a new vulnerability with id: abc
+
+Thu Nov 27 17:05:34 PST 2025
+Set affected service to: Unsassigned
+Thu Nov 27 17:05:34 PST 2025
+Set CVE to:
+Thu Nov 27 17:05:34 PST 2025
+Set severity to: Unassigned
+Thu Nov 27 17:05:34 PST 2025
+Set description to:
+Thu Nov 27 17:05:34 PST 2025
+Marked vuln with id: abc as favorite
+Thu Nov 27 17:05:38 PST 2025
+Removed vulnerability with id: abc
+
+Thu Nov 27 17:05:39 PST 2025
+Updated to JSON save file
+
+Thu Nov 27 17:05:42 PST 2025
+Updated to JSON save file
+
