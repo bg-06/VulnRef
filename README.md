@@ -73,3 +73,12 @@ Updated to JSON save file
 Thu Nov 27 17:05:42 PST 2025
 Updated to JSON save file
 
+## Phase 4: Task 3
+
+There are 3 major refactors that I would make if I had more time to work on the project. 
+
+The first refactor would be to change the primary VulnDatabase ArrayList that collects all Vulnerabilities into a HashSet. This combined with overriding the hashcode and .equals would allow for easier and more efficient validation when considering duplicate ids within the vulnerabilities that are added. This would not only make validation easier, but it would also be significantly less prone to errors.
+
+The second refactor would be to abstract the MainGUI class into more classes each with its own functions and helpers to follow closer to the single responsibility principle. As of present the MainGUI class manages: input, validation, parsing, and mutating objects via setters which is really messy and a lot of work for a single class. I would try to add a controller class in which adding vulns, editing vulns, saving/loading the DB, and basic validation would occur. This would make the codebase easier to work with as long hard to read scripts would be avoided, and things would be easier to find and modify.
+
+The third refactor that I would do would be to add some functions within Vulnerability which would condense the many setters that are called on add or edit into a more easy to use format. A single method with many inputs which modifies the state of an existing vuln would allow for: a single place to handle updating states, a more centralized logging system, making the codebase smaller, hence easier to maintain, and lastly condensing many code snippets from ui into single lines to prevent repetitive code. 
